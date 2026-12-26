@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning Dashboard</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#eef2f6, #101a2b);
+    --panel: light-dark(#ffffff, #19263b);
+    --ink: light-dark(#17233a, #e8eef7);
+    --muted: light-dark(#566479, #9dacc4);
+    --canvas: light-dark(#c43d2f, #ff8b7d);
+    --personal: light-dark(#1d6fb8, #72bdf5);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2rem; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header, main { max-width: 1100px; margin: 0 auto; }
+  h1 { font: 600 clamp(2rem, 5vw, 3.5rem)/1.1 Georgia, serif; margin: 0; }
+  header p { color: var(--muted); margin: .5rem 0 2rem; }
+  main { display: grid; gap: 1.25rem; align-items: start;
+         grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  section { background: var(--panel); border-radius: 10px; padding: 1.25rem; }
+  section:first-child { border-top: 6px solid var(--ink); }
+  h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { border-left: 4px solid var(--personal); padding-left: .75rem;
+       margin-top: .9rem; overflow-wrap: anywhere; }
+  li.canvas { border-color: var(--canvas); }
+  small, .empty { display: block; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ today.strftime("%A, %B %d") }}</h1>
+  <p>Red bars are Canvas, blue bars are personal.</p>
+</header>
+<main>
+  {% for heading, low, high in [("Today", 0, 0), ("Next 7 days", 1, 7), ("Later", 8, 31)] %}
+  <section>
+    <h2>{{ heading }}</h2>
+    <ul>
+      {% set found = namespace(any=false) %}
+      {% for day, source, title, repeats in events %}
+        {% set away = (day - today).days %}
+        {% if low <= away <= high %}
+          {% set found.any = true %}
+          <li class="{{ source|trim|lower }}">{{ title }}
+            <small>{{ day.strftime("%a, %b %d") }} · {{ source }}{% if repeats %} · {{ repeats }}{% endif %}</small>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+    {% if not found.any %}<span class="empty">Nothing here.</span>{% endif %}
+  </section>
+  {% endfor %}
+</main>
+</body>
+</html>
